@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Internet Traffic Visualizer</title>
+
+<style>
+
+body{
+margin:0;
+background:#020617;
+color:white;
+font-family:Arial;
+overflow:hidden;
+}
+
+h1{
+position:absolute;
+top:20px;
+left:50%;
+transform:translateX(-50%);
+}
+
+canvas{
+display:block;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>🌐 Internet Traffic Visualizer</h1>
+
+<canvas id="network"></canvas>
+
+<script>
+
+const canvas=document.getElementById("network");
+const ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let nodes=[];
+let packets=[];
+
+/* CREATE SERVER NODES */
+
+for(let i=0;i<25;i++){
+
+nodes.push({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height
+});
+
+}
+
+/* CREATE PACKETS */
+
+function spawnPacket(){
+
+let a=Math.floor(Math.random()*nodes.length);
+let b=Math.floor(Math.random()*nodes.length);
+
+packets.push({
+from:nodes[a],
+to:nodes[b],
+progress:0
+});
+
+}
+
+setInterval(spawnPacket,300);
+
+/* DRAW LOOP */
+
+function draw(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+/* CONNECTIONS */
+
+nodes.forEach(n1=>{
+nodes.forEach(n2=>{
+
+ctx.beginPath();
+ctx.moveTo(n1.x,n1.y);
+ctx.lineTo(n2.x,n2.y);
+
+ctx.strokeStyle="rgba(0,150,255,0.05)";
+ctx.stroke();
+
+});
+});
+
+/* NODES */
+
+nodes.forEach(n=>{
+
+ctx.beginPath();
+ctx.arc(n.x,n.y,6,0,Math.PI*2);
+ctx.fillStyle="cyan";
+ctx.fill();
+
+});
+
+/* PACKETS */
+
+packets.forEach(p=>{
+
+p.progress+=0.02;
+
+let x=p.from.x+(p.to.x-p.from.x)*p.progress;
+let y=p.from.y+(p.to.y-p.from.y)*p.progress;
+
+ctx.beginPath();
+ctx.arc(x,y,3,0,Math.PI*2);
+ctx.fillStyle="white";
+ctx.fill();
+
+});
+
+/* REMOVE FINISHED */
+
+packets=packets.filter(p=>p.progress<1);
+
+requestAnimationFrame(draw);
+
+}
+
+draw();
+
+</script>
+
+</body>
+</html>
